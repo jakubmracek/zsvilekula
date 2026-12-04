@@ -80,6 +80,21 @@ export default function KontaktPage() {
  </svg></a>
             </div>
           </div>
+          <div className="duvera" style={{ marginTop: "40px" }}>
+            <span className="ic">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <div>
+              <h3>Schránka důvěry</h3>
+              <p>Trápí tě něco nebo si s něčím nevíš rady? Napiš nám — ať jsi dítě, nebo rodič. Je to bezpečné místo: ozve se ti někdo z našeho týmu a společně to v klidu probereme.</p>
+              <a className="btn" href="https://nilsson.zsvilekula.cz/duvera" target="_blank" rel="noopener" style={{ background: "var(--les)", color: "#fff", borderColor: "var(--les)", marginTop: "18px" }}>Otevřít schránku důvěry <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+ <path d="M5 12h14M13 6l6 6-6 6" />
+ </svg></a>
+            </div>
+          </div>
         </div>
       </section>
       <section style={{ background: "var(--les)", color: "#E6EFE3" }}>

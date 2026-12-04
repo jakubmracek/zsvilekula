@@ -56,6 +56,7 @@ export default function Footer() {
             <h4>Spojení</h4>
             <ul>
               <li><Link href="/kontakt">Kontaktní formulář</Link></li>
+              <li><a href="https://nilsson.zsvilekula.cz/duvera" target="_blank" rel="noopener">Schránka důvěry</a></li>
               <li><Link href="/podporuji-nas">Podporují nás</Link></li>
               <li><Link href="/zapis">Dny otevřených dveří</Link></li>
               <li><Link href="/gdpr">Ochrana údajů (GDPR)</Link></li>
