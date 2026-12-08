@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { datumCz, nactiDokumentyNilsson, normalizujNazev, type NilssonDokument } from "@/lib/nilsson-pravidla";
+
+// Seznam „Školní legislativa" se obnovuje z Nilssonu (ISR).
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "Úřední deska — ZŠ Vilekula",
@@ -18,6 +22,8 @@ type Doc = {
   href?: string;
   internal?: boolean;
   soon?: boolean;
+  /** Verze a platnost z Nilssonu (např. „verze 2.1 · platná od 1. 9. 2026"). */
+  meta?: string;
 };
 
 function DocList({ items }: { items: Doc[] }) {
@@ -35,6 +41,7 @@ function DocList({ items }: { items: Doc[] }) {
             <span className="doc-txt">
               <span className="doc-label">{it.label}</span>
               {it.desc && <span className="doc-desc">{it.desc}</span>}
+              {it.meta && <span className="doc-desc doc-meta">{it.meta}</span>}
             </span>
           </>
         );
@@ -62,7 +69,74 @@ function DocList({ items }: { items: Doc[] }) {
   );
 }
 
-export default function UredniDeskaPage() {
+
+/** Statický seznam — záloha, když Nilsson neodpoví, a doplňkové popisy. */
+const LEGISLATIVA_STATICKY: Doc[] = [
+                    {
+                      label: "Školní vzdělávací program (ŠVP)",
+                      desc: "Vzdělávací program školy podle rámcového vzdělávacího programu.",
+                      href: "/dokumenty/skolni-vzdelavaci-program.pdf",
+                    },
+                    {
+                      label: "Školní řád",
+                      desc: "Práva a povinnosti žáků a rodičů a pravidla chodu školy.",
+                      href: "/dokumenty/skolni-rad.pdf",
+                    },
+                    {
+                      label: "Vnitřní řád školní družiny",
+                      desc: "Pravidla provozu školní družiny.",
+                      soon: true,
+                    },
+                    {
+                      label: "Provozní řád",
+                      desc: "Podmínky provozu a režim školy.",
+                      href: "/dokumenty/provozni-rad.pdf",
+                    },
+                    {
+                      label: "Organizační řád",
+                      desc: "Organizační uspořádání a řízení školy.",
+                      href: "/dokumenty/organizacni-rad.pdf",
+                    },
+                    {
+                      label: "Preventivní program školy 2025/2026",
+                      desc: "Program prevence rizikového chování pro školní rok 2025/2026.",
+                      href: "/dokumenty/preventivni-program-skoly-2025-2026.pdf",
+                    },
+];
+
+function metaZNilssonu(d: NilssonDokument): string {
+  const casti = [`verze ${d.verze}`, `platná od ${datumCz(d.platnost_od)}`];
+  if (d.cj) casti.push(`č. j. ${d.cj}`);
+  if (d.pripravena) casti.push(`nová verze ${d.pripravena.verze} platí od ${datumCz(d.pripravena.platnost_od)}`);
+  return casti.join(" · ");
+}
+
+/**
+ * Školní legislativa: dokumenty z Nilssonu mají přednost (aktuální verze s QR),
+ * statické položky zůstanou pro to, co v Nilssonu (zatím) není. Párování podle
+ * názvu; dokumenty z Nilssonu bez statického protějšku se přidají na konec.
+ */
+function sestavLegislativu(nilsson: NilssonDokument[] | null): Doc[] {
+  if (!nilsson?.length) return LEGISLATIVA_STATICKY;
+  const zbyva = [...nilsson];
+  const najdi = (label: string) => {
+    const n = normalizujNazev(label);
+    const i = zbyva.findIndex((d) => {
+      const m = normalizujNazev(d.nazev);
+      return m === n || m.startsWith(n) || n.startsWith(m);
+    });
+    return i >= 0 ? zbyva.splice(i, 1)[0] : null;
+  };
+  const vysledek: Doc[] = LEGISLATIVA_STATICKY.map((it) => {
+    const d = najdi(it.label);
+    return d ? { label: d.nazev, desc: it.desc, href: d.pdf_url, meta: metaZNilssonu(d) } : it;
+  });
+  for (const d of zbyva) vysledek.push({ label: d.nazev, href: d.pdf_url, meta: metaZNilssonu(d) });
+  return vysledek;
+}
+
+export default async function UredniDeskaPage() {
+  const legislativa = sestavLegislativu(await nactiDokumentyNilsson());
   return (
     <main>
       <section style={{ paddingTop: "52px", paddingBottom: "10px" }}>
@@ -200,40 +274,7 @@ export default function UredniDeskaPage() {
  <path d="M6 9l6 6 6-6" />
  </svg></summary>
               <div className="acc-body">
-                <DocList
-                  items={[
-                    {
-                      label: "Školní vzdělávací program (ŠVP)",
-                      desc: "Vzdělávací program školy podle rámcového vzdělávacího programu.",
-                      href: "/dokumenty/skolni-vzdelavaci-program.pdf",
-                    },
-                    {
-                      label: "Školní řád",
-                      desc: "Práva a povinnosti žáků a rodičů a pravidla chodu školy.",
-                      href: "/dokumenty/skolni-rad.pdf",
-                    },
-                    {
-                      label: "Vnitřní řád školní družiny",
-                      desc: "Pravidla provozu školní družiny.",
-                      soon: true,
-                    },
-                    {
-                      label: "Provozní řád",
-                      desc: "Podmínky provozu a režim školy.",
-                      href: "/dokumenty/provozni-rad.pdf",
-                    },
-                    {
-                      label: "Organizační řád",
-                      desc: "Organizační uspořádání a řízení školy.",
-                      href: "/dokumenty/organizacni-rad.pdf",
-                    },
-                    {
-                      label: "Preventivní program školy 2025/2026",
-                      desc: "Program prevence rizikového chování pro školní rok 2025/2026.",
-                      href: "/dokumenty/preventivni-program-skoly-2025-2026.pdf",
-                    },
-                  ]}
-                />
+                <DocList items={legislativa} />
               </div>
             </details>
             <details className="acc">
