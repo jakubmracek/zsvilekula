@@ -59,6 +59,7 @@ export default function Footer() {
               <li><a href="https://nilsson.zsvilekula.cz/duvera" target="_blank" rel="noopener">Schránka důvěry</a></li>
               <li><Link href="/podporuji-nas">Podporují nás</Link></li>
               <li><Link href="/zapis">Dny otevřených dveří</Link></li>
+              <li><a href="https://jakouskolu.cz/school/250002639/zakladni-skola-vilekula-teplice" target="_blank" rel="noopener">Profil na Jakou školu</a></li>
               <li><Link href="/gdpr">Ochrana údajů (GDPR)</Link></li>
               <li><a href="https://nilsson.zsvilekula.cz/">Nilsson</a></li>
             </ul>

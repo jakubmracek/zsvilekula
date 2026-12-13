@@ -50,7 +50,7 @@ export default function OVilekulePage() {
             </div>
             <div className="ev">
               <div className="yr">2026</div>
-              <p>Na jaře úspěšně procházíme první inspekcí České školní inspekce a zapojujeme se do celostátní soutěže Pohár vědy. Od září se stěhujeme do nových prostor na Kapelní ulici v centru Teplic a chystáme se přijmout zatím největší první třídu.</p>
+              <p>Na jaře úspěšně procházíme první inspekcí České školní inspekce a zapojujeme se do celostátní soutěže Pohár vědy. Od září se stěhujeme do nových prostor na Kapelní ulici v centru Teplic a chystáme se přijmout zatím největší první třídu. Nezávislý profil školy se shrnutím inspekce najdete i na portálu <a href="https://jakouskolu.cz/school/250002639/zakladni-skola-vilekula-teplice" target="_blank" rel="noopener" style={{ color: "var(--oranz-tmava)", textDecoration: "underline" }}>Jakou školu</a>.</p>
             </div>
           </div>
         </div>

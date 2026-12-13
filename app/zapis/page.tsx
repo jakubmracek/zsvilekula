@@ -98,6 +98,7 @@ export default function ZapisPage() {
             <p style={{ color: "var(--inkoust-2)", marginTop: "14px", fontSize: "15px" }}>Úplná a závazná kritéria najdete v dokumentu <a href="/dokumenty/informace-k-zapisu-2026-2027.pdf" target="_blank" rel="noopener" style={{ color: "var(--oranz-tmava)", textDecoration: "underline" }}>Informace k zápisu a kritéria 2026/2027</a> na <Link href="/uredni-deska" style={{ color: "var(--oranz-tmava)", textDecoration: "underline" }}>úřední desce</Link>.</p>
           </div>
           <p style={{ marginTop: "26px", color: "var(--inkoust-2)", fontSize: "15px" }}>Uvažujete o <strong>odkladu</strong>? I s tím vám u zápisu poradíme — postup i potřebné doklady s vámi projdeme osobně.</p>
+          <p style={{ marginTop: "10px", color: "var(--inkoust-2)", fontSize: "15px" }}>Porovnáváte školy? Najdete nás i v nezávislém profilu na portálu <a href="https://jakouskolu.cz/school/250002639/zakladni-skola-vilekula-teplice" target="_blank" rel="noopener" style={{ color: "var(--oranz-tmava)", textDecoration: "underline" }}>Jakou školu</a> (Scio).</p>
         </div>
       </section>
       <section className="prestup">
