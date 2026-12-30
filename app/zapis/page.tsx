@@ -24,7 +24,7 @@ export default function ZapisPage() {
           <div className="facts">
             <div className="fact">
               <div className="lbl">Zápis</div>
-              <div className="big">16. 1. 2027</div>
+              <div className="big">16. 1. 2027<br />10–12 h</div>
             </div>
             <div className="fact">
               <div className="lbl">Počet míst</div>
@@ -70,7 +70,7 @@ export default function ZapisPage() {
             </div>
             <div className="step">
               <div>
-                <h4>Přijďte k zápisu 16. 1. 2027</h4>
+                <h4>Přijďte k zápisu 16. 1. 2027 mezi 10. a 12. hodinou</h4>
                 <p>S sebou si vezměte občanský průkaz zákonného zástupce a rodný list dítěte. Zápisem se zahajuje správní řízení.</p>
               </div>
             </div>
