@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathesso Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* ==================== WELCOME SCREEN ==================== */
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .variant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .variant-btn {
+            padding: 20px 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .variant-btn:hover {
+            border-color: #667eea;
+            background: #f5f5f5;
+            transform: translateY(-3px);
+        }
+
+        .variant-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .difficulty-indicator {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* ==================== SETUP SCREEN ==================== */
+        .player-setup {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* ==================== GAME SCREEN ==================== */
+        .game-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .player-score {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 3px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .player-score.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .player-score h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .player-score .name {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #333;
+        }
+
+        .player-score .score {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 10px;
+        }
+
+        .matched-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 15px;
+            justify-content: center;
+            min-height: 0;
+        }
+
+        .matched-card {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85em;
+            text-align: center;
+            padding: 2px;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+        }
+
+        .matched-card.black { background: #2c3e50; }
+        .matched-card.yellow { background: #f1c40f; color: #000; }
+        .matched-card.orange { background: #e67e22; }
+        .matched-card.grey { background: #95a5a6; }
+        .matched-card.circles {
+            background: conic-gradient(from 0deg, #667eea, #764ba2, #667eea);
+        }
+
+        /* SPECIÁLNÍ MATCHED-CARD BARVY */
+        .matched-card.orange-with-circle { background: #e67e22; }
+        .matched-card.orange-with-square { background: #e67e22; }
+        .matched-card.squares { background: white; color: #000; }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.95em;
+        }
+
+        .game-info span {
+            color: #666;
+        }
+
+        .cards-grid {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            position: relative;
+            height: auto;
+        }
+
+        .card {
+            width: 100%;
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.6s ease;
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            color: #000;
+            /* Základní rozházení */
+            --tx: 0px;
+            --ty: 0px;
+            transform: translate(var(--tx), var(--ty));
+        }
+
+        .card:hover:not(.removed) {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .card.flipped {
+            transform: translate(var(--tx), var(--ty)) rotateY(180deg);
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 1.2em;
+            backface-visibility: hidden;
+            position: absolute;
+        }
+
+        .card-front {
+            background: white;
+            color: #000;
+            backface-visibility: hidden;
+        }
+
+        .card-back {
+            backface-visibility: hidden;
+            transform: rotateY(180deg);
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            text-align: center;
+        }
+
+        /* Barvy skupin */
+        .card-back.black { background: #2c3e50; }
+        .card-back.yellow { background: #f1c40f; color: #000; }
+        .card-back.orange { background: #e67e22; }
+        .card-back.grey { background: #95a5a6; }
+        .card-back.circles {
+            background: conic-gradient(from 0deg, #667eea, #764ba2, #667eea);
+        }
+
+        /* SPECIÁLNÍ BARVY */
+        .card-back.orange-with-circle {
+            background: #e67e22;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.3),
+                        inset 0 0 0 10px #e67e22;
+        }
+
+        .card-back.orange-with-square {
+            background: #e67e22;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.3);
+            border: 8px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .card-back.squares {
+            background: white;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 0 3px #999,
+                        inset 0 0 0 7px white,
+                        inset 0 0 0 10px #999,
+                        inset 0 0 0 14px white,
+                        inset 0 0 0 17px #999;
+            color: #000;
+        }
+
+        .card.removed {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.5);
+            transition: all 0.5s ease;
+        }
+
+        .card.disabled {
+            pointer-events: none;
+        }
+
+        /* ==================== RESULTS SCREEN ==================== */
+        .results-screen {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .result-winner {
+            font-size: 2.5em;
+            color: #27ae60;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .result-scores {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .result-player {
+            padding: 30px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            background: #f5f7ff;
+        }
+
+        .result-player h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .result-player .score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .variant-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+
+            .result-scores {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Mathesso Online</h1>
+            <p>Hra s matematikou pro dva hráče</p>
+        </div>
+
+        <!-- SCREEN 1: WELCOME -->
+        <div id="welcomeScreen" class="screen active welcome-screen">
+            <h2 style="margin-bottom: 30px; color: #333;">Vyber obtížnost hry:</h2>
+            <div class="variant-grid" id="variantGrid">
+                <!-- Doplní se JavaScriptem -->
+            </div>
+            <button class="btn-primary" id="continueToSetup" disabled onclick="app.goToSetup()">Pokračovat</button>
+        </div>
+
+        <!-- SCREEN 2: PLAYER SETUP -->
+        <div id="setupScreen" class="screen player-setup">
+            <h2 style="margin-bottom: 30px; color: #333;">Hráči</h2>
+            <div class="input-group">
+                <label for="player1NameInput">Hráč 1 - Přezdívka:</label>
+                <input type="text" id="player1NameInput" placeholder="Např. Anna" maxlength="20">
+            </div>
+            <div class="input-group">
+                <label for="player2NameInput">Hráč 2 - Přezdívka:</label>
+                <input type="text" id="player2NameInput" placeholder="Např. Petr" maxlength="20">
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="app.goToVariantSelection()">Zpět</button>
+                <button class="btn-primary" id="startGameBtn">Spustit hru</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: GAME -->
+        <div id="gameScreen" class="screen game-screen">
+            <div class="scoreboard">
+                <div class="player-score" id="player1Score">
+                    <h3 id="player1Title">Hráč 1</h3>
+                    <div class="name" id="player1NameDisplay"></div>
+                    <div class="score" id="score1">0</div>
+                    <div class="matched-cards" id="matchedCards1"></div>
+                </div>
+                <div class="player-score" id="player2Score">
+                    <h3 id="player2Title">Hráč 2</h3>
+                    <div class="name" id="player2NameDisplay"></div>
+                    <div class="score" id="score2">0</div>
+                    <div class="matched-cards" id="matchedCards2"></div>
+                </div>
+            </div>
+
+            <div class="game-info">
+                <span>Varianta: <strong id="variantDisplay"></strong></span>
+                <span id="cardsLeft">Zbývá: 0 karet</span>
+                <span style="color: #667eea; font-weight: bold;" id="timer">⏱️ 00:00</span>
+            </div>
+
+            <div class="cards-grid" id="cardsGrid">
+                <!-- Doplní se JavaScriptem -->
+            </div>
+
+            <button class="btn-secondary" onclick="app.quitGame()" style="align-self: center; width: 200px;">Konec hry</button>
+        </div>
+
+        <!-- SCREEN 4: RESULTS -->
+        <div id="resultsScreen" class="screen results-screen">
+            <h2 style="color: #333; margin-bottom: 20px;">Konec hry!</h2>
+            <div id="resultMessage" class="result-winner">
+                <!-- Vítěz -->
+            </div>
+            <div class="result-scores">
+                <div class="result-player">
+                    <h3 id="resultPlayer1"></h3>
+                    <div class="score" id="resultScore1">0</div>
+                </div>
+                <div class="result-player">
+                    <h3 id="resultPlayer2"></h3>
+                    <div class="score" id="resultScore2">0</div>
+                </div>
+            </div>
+            <div style="margin: 20px 0; color: #666;">
+                <p>Délka hry: <strong id="gameDuration">00:00</strong></p>
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" onclick="app.returnToWelcome()">Domů</button>
+                <button class="btn-success" onclick="app.playAgain()">Hrát znovu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========================================================================
+         * BACKEND LOGIKA PŘENESENÁ Z GOOGLE APPS SCRIPT (Code.gs) DO PROHLÍŽEČE
+         * ------------------------------------------------------------------------
+         * Po migraci na nabosilka.zsvilekula.cz běží karty, párování i skóre
+         * kompletně v prohlížeči. Na Googlu zůstává už jen zápis výsledku (doPost).
+         * ===================================================================== */
+
+        // Adresa Apps Script web appu (doPost) pro zápis výsledku do tabulky.
+        // Zůstává stejná, pokud v Apps Scriptu jen nasadíš novou VERZI stávajícího
+        // nasazení (Spravovat nasazení → tužka → Nová verze). Když vytvoříš NOVÉ
+        // nasazení, nahraď URL zde.
+        const SAVE_ENDPOINT = "https://script.google.com/macros/s/AKfycby_RAzh8WU3yLM_koG2gmp8jPyuJoVR3PYTEVKnSpTpaa0qGX8l0SPfCk9Jzvvu7y58Mg/exec";
+
+        const CARD_DATABASE = [
+          { id: 1, frontValue: "1", value: 1, createCouple_with_id: 67, group: "Fibonacci", points: 2, color: "orange with circle", firstAppearInVariant: "Femto" },
+          { id: 2, frontValue: "1", value: 1, createCouple_with_id: 68, group: "Fibonacci", points: 2, color: "orange wirh square", firstAppearInVariant: "Femto" },
+          { id: 3, frontValue: "1", value: 1, createCouple_with_id: 69, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Atto" },
+          { id: 4, frontValue: "2", value: 2, createCouple_with_id: 70, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Femto" },
+          { id: 5, frontValue: "2", value: 2, createCouple_with_id: 71, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Atto" },
+          { id: 6, frontValue: "2", value: 2, createCouple_with_id: 7, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 7, frontValue: "1", value: 2, createCouple_with_id: 6, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 8, frontValue: "3", value: 3, createCouple_with_id: 72, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Femto" },
+          { id: 9, frontValue: "3", value: 3, createCouple_with_id: 73, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Atto" },
+          { id: 10, frontValue: "1", value: 3, createCouple_with_id: 11, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 11, frontValue: "3", value: 3, createCouple_with_id: 10, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 12, frontValue: "2", value: 4, createCouple_with_id: 74, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Atto" },
+          { id: 13, frontValue: "1", value: 4, createCouple_with_id: 14, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 14, frontValue: "4", value: 4, createCouple_with_id: 13, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 15, frontValue: "5", value: 5, createCouple_with_id: 75, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Femto" },
+          { id: 16, frontValue: "1", value: 5, createCouple_with_id: 17, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 17, frontValue: "5", value: 5, createCouple_with_id: 16, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 18, frontValue: "5", value: 5, createCouple_with_id: 76, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Atto" },
+          { id: 19, frontValue: "1", value: 6, createCouple_with_id: 20, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 20, frontValue: "6", value: 6, createCouple_with_id: 19, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 21, frontValue: "2", value: 6, createCouple_with_id: 22, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 22, frontValue: "3", value: 6, createCouple_with_id: 21, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Atto" },
+          { id: 23, frontValue: "7", value: 7, createCouple_with_id: 77, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Pico" },
+          { id: 24, frontValue: "7", value: 7, createCouple_with_id: 25, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 25, frontValue: "1", value: 7, createCouple_with_id: 24, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 26, frontValue: "8", value: 8, createCouple_with_id: 78, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Pico" },
+          { id: 27, frontValue: "4", value: 8, createCouple_with_id: 28, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 28, frontValue: "2", value: 8, createCouple_with_id: 27, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 29, frontValue: "8", value: 8, createCouple_with_id: 30, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 30, frontValue: "1", value: 8, createCouple_with_id: 29, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 31, frontValue: "3", value: 9, createCouple_with_id: 79, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Pico" },
+          { id: 32, frontValue: "1", value: 9, createCouple_with_id: 33, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 33, frontValue: "9", value: 9, createCouple_with_id: 32, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 34, frontValue: "1", value: 10, createCouple_with_id: 35, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 35, frontValue: "10", value: 10, createCouple_with_id: 34, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 36, frontValue: "5", value: 10, createCouple_with_id: 37, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 37, frontValue: "2", value: 10, createCouple_with_id: 36, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 38, frontValue: "11", value: 11, createCouple_with_id: 80, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Pico" },
+          { id: 39, frontValue: "1", value: 11, createCouple_with_id: 40, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 40, frontValue: "11", value: 11, createCouple_with_id: 39, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 41, frontValue: "2", value: 12, createCouple_with_id: 42, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 42, frontValue: "6", value: 12, createCouple_with_id: 41, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 43, frontValue: "3", value: 12, createCouple_with_id: 44, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 44, frontValue: "4", value: 12, createCouple_with_id: 43, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Pico" },
+          { id: 45, frontValue: "13", value: 13, createCouple_with_id: 81, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Pico" },
+          { id: 46, frontValue: "13", value: 13, createCouple_with_id: 82, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Pico" },
+          { id: 47, frontValue: "2", value: 14, createCouple_with_id: 48, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 48, frontValue: "7", value: 14, createCouple_with_id: 47, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 49, frontValue: "3", value: 15, createCouple_with_id: 50, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 50, frontValue: "5", value: 15, createCouple_with_id: 49, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 51, frontValue: "2", value: 16, createCouple_with_id: 52, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 52, frontValue: "8", value: 16, createCouple_with_id: 51, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 53, frontValue: "4", value: 16, createCouple_with_id: 83, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Nano" },
+          { id: 54, frontValue: "17", value: 17, createCouple_with_id: 84, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Nano" },
+          { id: 55, frontValue: "2", value: 18, createCouple_with_id: 56, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 56, frontValue: "9", value: 18, createCouple_with_id: 55, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 57, frontValue: "19", value: 19, createCouple_with_id: 85, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Nano" },
+          { id: 58, frontValue: "4", value: 20, createCouple_with_id: 59, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 59, frontValue: "5", value: 20, createCouple_with_id: 58, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 60, frontValue: "2", value: 20, createCouple_with_id: 61, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 61, frontValue: "10", value: 20, createCouple_with_id: 60, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 62, frontValue: "3", value: 21, createCouple_with_id: 63, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 63, frontValue: "7", value: 21, createCouple_with_id: 62, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Nano" },
+          { id: 64, frontValue: "21", value: 21, createCouple_with_id: 86, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Nano" },
+          { id: 65, frontValue: "12", value: 12, createCouple_with_id: 87, group: "null", points: 0, color: "black", firstAppearInVariant: "Nano" },
+          { id: 66, frontValue: "21", value: 21, createCouple_with_id: 88, group: "null", points: 0, color: "black", firstAppearInVariant: "Nano" },
+          { id: 67, frontValue: "1", value: 1, createCouple_with_id: 1, group: "Fibonacci", points: 2, color: "orange with circle", firstAppearInVariant: "Femto" },
+          { id: 68, frontValue: "1", value: 1, createCouple_with_id: 2, group: "Fibonacci", points: 2, color: "orange wirh square", firstAppearInVariant: "Femto" },
+          { id: 69, frontValue: "1", value: 1, createCouple_with_id: 3, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Atto" },
+          { id: 70, frontValue: "2", value: 2, createCouple_with_id: 4, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Femto" },
+          { id: 71, frontValue: "2", value: 2, createCouple_with_id: 5, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Atto" },
+          { id: 72, frontValue: "3", value: 3, createCouple_with_id: 8, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Femto" },
+          { id: 73, frontValue: "3", value: 3, createCouple_with_id: 9, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Atto" },
+          { id: 74, frontValue: "2", value: 4, createCouple_with_id: 12, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Atto" },
+          { id: 75, frontValue: "5", value: 5, createCouple_with_id: 15, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Femto" },
+          { id: 76, frontValue: "5", value: 5, createCouple_with_id: 18, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Atto" },
+          { id: 77, frontValue: "7", value: 7, createCouple_with_id: 23, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Pico" },
+          { id: 78, frontValue: "8", value: 8, createCouple_with_id: 26, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Pico" },
+          { id: 79, frontValue: "3", value: 9, createCouple_with_id: 31, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Pico" },
+          { id: 80, frontValue: "11", value: 11, createCouple_with_id: 38, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Pico" },
+          { id: 81, frontValue: "13", value: 13, createCouple_with_id: 45, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Pico" },
+          { id: 82, frontValue: "13", value: 13, createCouple_with_id: 46, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Pico" },
+          { id: 83, frontValue: "4", value: 16, createCouple_with_id: 53, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Nano" },
+          { id: 84, frontValue: "17", value: 17, createCouple_with_id: 54, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Nano" },
+          { id: 85, frontValue: "19", value: 19, createCouple_with_id: 57, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Nano" },
+          { id: 86, frontValue: "21", value: 21, createCouple_with_id: 64, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Nano" },
+          { id: 87, frontValue: "12", value: 12, createCouple_with_id: 65, group: "null", points: 0, color: "black", firstAppearInVariant: "Nano" },
+          { id: 88, frontValue: "21", value: 21, createCouple_with_id: 66, group: "null", points: 0, color: "black", firstAppearInVariant: "Nano" },
+          { id: 89, frontValue: "2", value: 22, createCouple_with_id: 90, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 90, frontValue: "11", value: 22, createCouple_with_id: 89, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 91, frontValue: "23", value: 23, createCouple_with_id: 92, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Micro" },
+          { id: 92, frontValue: "23", value: 23, createCouple_with_id: 91, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Micro" },
+          { id: 93, frontValue: "3", value: 24, createCouple_with_id: 94, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 94, frontValue: "8", value: 24, createCouple_with_id: 93, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 95, frontValue: "6", value: 24, createCouple_with_id: 96, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 96, frontValue: "4", value: 24, createCouple_with_id: 95, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 97, frontValue: "5", value: 25, createCouple_with_id: 98, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Micro" },
+          { id: 98, frontValue: "5", value: 25, createCouple_with_id: 97, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Micro" },
+          { id: 99, frontValue: "3", value: 27, createCouple_with_id: 100, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 100, frontValue: "9", value: 27, createCouple_with_id: 99, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 101, frontValue: "4", value: 28, createCouple_with_id: 102, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 102, frontValue: "7", value: 28, createCouple_with_id: 101, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 103, frontValue: "3", value: 30, createCouple_with_id: 104, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 104, frontValue: "10", value: 30, createCouple_with_id: 103, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 105, frontValue: "5", value: 30, createCouple_with_id: 106, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 106, frontValue: "6", value: 30, createCouple_with_id: 105, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 107, frontValue: "31", value: 31, createCouple_with_id: 108, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Micro" },
+          { id: 108, frontValue: "31", value: 31, createCouple_with_id: 107, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Micro" },
+          { id: 109, frontValue: "4", value: 32, createCouple_with_id: 110, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 110, frontValue: "8", value: 32, createCouple_with_id: 109, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 111, frontValue: "3", value: 33, createCouple_with_id: 112, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 112, frontValue: "11", value: 33, createCouple_with_id: 111, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 113, frontValue: "34", value: 34, createCouple_with_id: 114, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Micro" },
+          { id: 114, frontValue: "34", value: 34, createCouple_with_id: 113, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Micro" },
+          { id: 115, frontValue: "7", value: 35, createCouple_with_id: 116, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 116, frontValue: "5", value: 35, createCouple_with_id: 115, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 117, frontValue: "4", value: 36, createCouple_with_id: 118, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 118, frontValue: "9", value: 36, createCouple_with_id: 117, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Micro" },
+          { id: 119, frontValue: "6", value: 36, createCouple_with_id: 120, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Micro" },
+          { id: 120, frontValue: "6", value: 36, createCouple_with_id: 119, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Micro" },
+          { id: 121, frontValue: "29", value: 29, createCouple_with_id: 122, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Micro" },
+          { id: 122, frontValue: "29", value: 29, createCouple_with_id: 121, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Micro" },
+          { id: 123, frontValue: "34", value: 34, createCouple_with_id: 124, group: "null", points: 0, color: "black", firstAppearInVariant: "Micro" },
+          { id: 124, frontValue: "34", value: 34, createCouple_with_id: 123, group: "null", points: 0, color: "black", firstAppearInVariant: "Micro" },
+          { id: 125, frontValue: "37", value: 37, createCouple_with_id: 126, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Micro" },
+          { id: 126, frontValue: "37", value: 37, createCouple_with_id: 125, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Micro" },
+          { id: 127, frontValue: "4", value: 40, createCouple_with_id: 128, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 128, frontValue: "10", value: 40, createCouple_with_id: 127, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 129, frontValue: "5", value: 40, createCouple_with_id: 130, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 130, frontValue: "8", value: 40, createCouple_with_id: 129, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 131, frontValue: "41", value: 41, createCouple_with_id: 132, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 132, frontValue: "41", value: 41, createCouple_with_id: 131, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 133, frontValue: "43", value: 43, createCouple_with_id: 134, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 134, frontValue: "43", value: 43, createCouple_with_id: 133, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 135, frontValue: "4", value: 44, createCouple_with_id: 136, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 136, frontValue: "11", value: 44, createCouple_with_id: 135, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 137, frontValue: "9", value: 45, createCouple_with_id: 138, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 138, frontValue: "5", value: 45, createCouple_with_id: 137, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 139, frontValue: "47", value: 47, createCouple_with_id: 140, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 140, frontValue: "47", value: 47, createCouple_with_id: 139, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 141, frontValue: "6", value: 48, createCouple_with_id: 142, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 142, frontValue: "8", value: 48, createCouple_with_id: 141, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 143, frontValue: "7", value: 49, createCouple_with_id: 144, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Mili" },
+          { id: 144, frontValue: "7", value: 49, createCouple_with_id: 143, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Mili" },
+          { id: 145, frontValue: "5", value: 50, createCouple_with_id: 146, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 146, frontValue: "10", value: 50, createCouple_with_id: 145, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 147, frontValue: "53", value: 53, createCouple_with_id: 148, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 148, frontValue: "53", value: 53, createCouple_with_id: 147, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 149, frontValue: "6", value: 54, createCouple_with_id: 150, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 150, frontValue: "9", value: 54, createCouple_with_id: 149, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 151, frontValue: "5", value: 55, createCouple_with_id: 152, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 152, frontValue: "11", value: 55, createCouple_with_id: 151, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 153, frontValue: "55", value: 55, createCouple_with_id: 154, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Mili" },
+          { id: 154, frontValue: "55", value: 55, createCouple_with_id: 153, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Mili" },
+          { id: 155, frontValue: "55", value: 55, createCouple_with_id: 156, group: "null", points: 0, color: "black", firstAppearInVariant: "Mili" },
+          { id: 156, frontValue: "55", value: 55, createCouple_with_id: 155, group: "null", points: 0, color: "black", firstAppearInVariant: "Mili" },
+          { id: 157, frontValue: "7", value: 56, createCouple_with_id: 158, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 158, frontValue: "8", value: 56, createCouple_with_id: 157, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 159, frontValue: "59", value: 59, createCouple_with_id: 160, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 160, frontValue: "59", value: 59, createCouple_with_id: 159, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 161, frontValue: "6", value: 60, createCouple_with_id: 162, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 162, frontValue: "10", value: 60, createCouple_with_id: 161, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 163, frontValue: "61", value: 61, createCouple_with_id: 164, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 164, frontValue: "61", value: 61, createCouple_with_id: 163, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 165, frontValue: "7", value: 63, createCouple_with_id: 166, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 166, frontValue: "9", value: 63, createCouple_with_id: 165, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 167, frontValue: "8", value: 64, createCouple_with_id: 168, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Mili" },
+          { id: 168, frontValue: "8", value: 64, createCouple_with_id: 167, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Mili" },
+          { id: 169, frontValue: "6", value: 66, createCouple_with_id: 170, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 170, frontValue: "11", value: 66, createCouple_with_id: 169, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 171, frontValue: "67", value: 67, createCouple_with_id: 172, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 172, frontValue: "67", value: 67, createCouple_with_id: 171, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 173, frontValue: "7", value: 70, createCouple_with_id: 174, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 174, frontValue: "10", value: 70, createCouple_with_id: 173, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 175, frontValue: "71", value: 71, createCouple_with_id: 176, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 176, frontValue: "71", value: 71, createCouple_with_id: 175, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 177, frontValue: "8", value: 72, createCouple_with_id: 178, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 178, frontValue: "9", value: 72, createCouple_with_id: 177, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Mili" },
+          { id: 179, frontValue: "73", value: 73, createCouple_with_id: 180, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 180, frontValue: "73", value: 73, createCouple_with_id: 179, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Mili" },
+          { id: 181, frontValue: "7", value: 77, createCouple_with_id: 182, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 182, frontValue: "11", value: 77, createCouple_with_id: 181, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 183, frontValue: "79", value: 79, createCouple_with_id: 184, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 184, frontValue: "79", value: 79, createCouple_with_id: 183, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 185, frontValue: "8", value: 80, createCouple_with_id: 186, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 186, frontValue: "10", value: 80, createCouple_with_id: 185, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 187, frontValue: "9", value: 81, createCouple_with_id: 188, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Standart" },
+          { id: 188, frontValue: "9", value: 81, createCouple_with_id: 187, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Standart" },
+          { id: 189, frontValue: "83", value: 83, createCouple_with_id: 190, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 190, frontValue: "83", value: 83, createCouple_with_id: 189, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 191, frontValue: "8", value: 88, createCouple_with_id: 192, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 192, frontValue: "11", value: 88, createCouple_with_id: 191, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 193, frontValue: "89", value: 89, createCouple_with_id: 194, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 194, frontValue: "89", value: 89, createCouple_with_id: 193, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 195, frontValue: "89", value: 89, createCouple_with_id: 196, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Standart" },
+          { id: 196, frontValue: "89", value: 89, createCouple_with_id: 195, group: "Fibonacci", points: 2, color: "orange", firstAppearInVariant: "Standart" },
+          { id: 197, frontValue: "9", value: 90, createCouple_with_id: 198, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 198, frontValue: "10", value: 90, createCouple_with_id: 197, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 199, frontValue: "97", value: 97, createCouple_with_id: 200, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 200, frontValue: "97", value: 97, createCouple_with_id: 199, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 201, frontValue: "9", value: 99, createCouple_with_id: 202, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 202, frontValue: "11", value: 99, createCouple_with_id: 201, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 203, frontValue: "10", value: 100, createCouple_with_id: 204, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Standart" },
+          { id: 204, frontValue: "10", value: 100, createCouple_with_id: 203, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Standart" },
+          { id: 205, frontValue: "101", value: 101, createCouple_with_id: 206, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 206, frontValue: "101", value: 101, createCouple_with_id: 205, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 207, frontValue: "103", value: 103, createCouple_with_id: 208, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 208, frontValue: "103", value: 103, createCouple_with_id: 207, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 209, frontValue: "107", value: 107, createCouple_with_id: 210, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 210, frontValue: "107", value: 107, createCouple_with_id: 209, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 211, frontValue: "109", value: 109, createCouple_with_id: 212, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 212, frontValue: "109", value: 109, createCouple_with_id: 211, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 213, frontValue: "11", value: 110, createCouple_with_id: 214, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 214, frontValue: "10", value: 110, createCouple_with_id: 213, group: "multiples", points: 2, color: "grey", firstAppearInVariant: "Standart" },
+          { id: 215, frontValue: "113", value: 113, createCouple_with_id: 216, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 216, frontValue: "113", value: 113, createCouple_with_id: 215, group: "prime numbers", points: 1, color: "yellow", firstAppearInVariant: "Standart" },
+          { id: 217, frontValue: "11", value: 121, createCouple_with_id: 218, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Standart" },
+          { id: 218, frontValue: "11", value: 121, createCouple_with_id: 217, group: "powers", points: 3, color: "squares", firstAppearInVariant: "Standart" }
+        ];
+
+        const VARIANT_CONFIG = {
+          "Atto": { name: "Atto", cols: 4, maxCards: 14 },
+          "Femto": { name: "Femto", cols: 4, maxCards: 14 },
+          "Pico": { name: "Pico", cols: 6, maxCards: 26 },
+          "Nano": { name: "Nano", cols: 6, maxCards: 44 },
+          "Micro": { name: "Micro", cols: 8, maxCards: 76 },
+          "Mili": { name: "Mili", cols: 8, maxCards: 150 },
+          "Standart": { name: "Standart", cols: 8, maxCards: 248 }
+        };
+
+        const VARIANT_ORDER = ["Atto", "Femto", "Pico", "Nano", "Micro", "Mili", "Standart"];
+
+        // UI používá český zápis "Mikro", data "Micro" — sjednotíme (oprava původního bugu).
+        function normalizeVariant(variant) {
+          return variant === "Mikro" ? "Micro" : variant;
+        }
+
+        function shuffleArray(array) {
+          const arr = [...array];
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        }
+
+        // Přeneseno z Code.gs – filtr karet podle varianty + zamíchání (čistě v prohlížeči).
+        function initializeGame(variant) {
+          try {
+            const key = normalizeVariant(variant);
+            const config = VARIANT_CONFIG[key];
+            if (!config) return { error: "Neznámá varianta: " + variant };
+
+            const selectedIndex = VARIANT_ORDER.indexOf(key);
+            const variantCards = CARD_DATABASE.filter(card => {
+              const cardFirstIndex = VARIANT_ORDER.indexOf(card.firstAppearInVariant);
+              return cardFirstIndex <= selectedIndex;
+            });
+
+            const shuffled = shuffleArray([...variantCards]);
+            return {
+              cards: shuffled,
+              variant: variant,
+              config: config,
+              gridCols: config.cols,
+              totalCards: shuffled.length
+            };
+          } catch (e) {
+            return { error: "Chyba: " + e.toString() };
+          }
+        }
+
+        // Přeneseno z Code.gs – ověření páru.
+        function isMatchingPair(card1, card2) {
+          if (!card1 || !card2) return false;
+          return card1.createCouple_with_id === card2.id;
+        }
+
+        // Zápis výsledku na Apps Script endpoint (jediné, co zůstává na Googlu).
+        // "Pošli a zapomeň": díky text/plain nevzniká CORS preflight, požadavek projde
+        // a doPost řádek zapíše i v případě, že prohlížeč kvůli přesměrování Googlu
+        // nepřečte odpověď.
+        async function saveGameResult(data) {
+          try {
+            await fetch(SAVE_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(data)
+            });
+          } catch (e) {
+            console.warn("Zápis výsledku se nepodařilo potvrdit (řádek se obvykle i tak uloží):", e);
+          }
+          return { success: true };
+        }
+
+        /* ========================================================================
+         * FRONTEND APLIKACE (beze změny logiky; serverová volání nahrazena lokálními)
+         * ===================================================================== */
+
+        const app = {
+            gameState: {
+                variant: null,
+                player1: { name: "", score: 0, matchedCards: [] },
+                player2: { name: "", score: 0, matchedCards: [] },
+                currentPlayer: 1,
+                cards: [],
+                flippedCards: [],
+                gameInProgress: false,
+                startTime: null,
+                canFlip: true,
+            },
+
+            init() {
+                this.setupVariantButtons();
+                this.attachEventListeners();
+                this.startTimer();
+            },
+
+            setupVariantButtons() {
+                const variants = ["Atto", "Femto", "Pico", "Nano", "Mikro", "Mili", "Standart"];
+                const difficulties = ["⭐", "⭐", "⭐⭐", "⭐⭐", "⭐⭐⭐", "⭐⭐⭐", "⭐⭐⭐⭐"];
+                const grid = document.getElementById("variantGrid");
+
+                if (!grid) {
+                    console.error("variantGrid element not found!");
+                    return;
+                }
+
+                variants.forEach((variant, idx) => {
+                    const btn = document.createElement("button");
+                    btn.className = "variant-btn";
+                    btn.innerHTML = `
+                        <div>${variant}</div>
+                        <div class="difficulty-indicator">${difficulties[idx]}</div>
+                    `;
+                    btn.onclick = () => this.selectVariant(variant, btn);
+                    grid.appendChild(btn);
+                });
+            },
+
+            attachEventListeners() {
+                const continueBtn = document.getElementById("continueToSetup");
+                if (continueBtn && !continueBtn.onclick) {
+                    continueBtn.addEventListener("click", () => {
+                        this.goToSetup();
+                    });
+                }
+
+                const startBtn = document.getElementById("startGameBtn");
+                if (startBtn) {
+                    startBtn.addEventListener("click", () => {
+                        this.startGame();
+                    });
+                }
+            },
+
+            // ==================== NAVIGATION ====================
+            selectVariant(variant, btn) {
+                document.querySelectorAll(".variant-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                this.gameState.variant = variant;
+                document.getElementById("continueToSetup").disabled = false;
+            },
+
+            goToSetup() {
+                this.showScreen("setupScreen");
+            },
+
+            goToVariantSelection() {
+                this.gameState.variant = null;
+                document.getElementById("continueToSetup").disabled = true;
+                document.querySelectorAll(".variant-btn").forEach(b => b.classList.remove("active"));
+                this.showScreen("welcomeScreen");
+            },
+
+            startGame() {
+                const p1Name = document.getElementById("player1NameInput").value.trim() || "Hráč 1";
+                const p2Name = document.getElementById("player2NameInput").value.trim() || "Hráč 2";
+
+                if (!this.gameState.variant) {
+                    alert("Prosím, vyber variantu hry!");
+                    return;
+                }
+
+                this.gameState.player1.name = p1Name;
+                this.gameState.player2.name = p2Name;
+                this.gameState.player1.score = 0;
+                this.gameState.player2.score = 0;
+                this.gameState.player1.matchedCards = [];
+                this.gameState.player2.matchedCards = [];
+                this.gameState.flippedCards = [];
+                this.gameState.currentPlayer = 1;
+                this.gameState.startTime = Date.now();
+                this.gameState.gameInProgress = true;
+                this.gameState.canFlip = true;
+
+                // Dříve: google.script.run...initializeGame(variant). Nyní lokálně.
+                const result = initializeGame(this.gameState.variant);
+                if (result.error) {
+                    alert("Chyba: " + result.error);
+                    return;
+                }
+
+                this.gameState.cards = result.cards.map((card, idx) => ({
+                    ...card,
+                    position: idx,
+                    flipped: false,
+                    removed: false
+                }));
+
+                this.renderGame();
+                this.showScreen("gameScreen");
+            },
+
+            // ==================== GAME RENDERING ====================
+            renderGame() {
+                // Nastav jména v h3 nadpisech
+                document.getElementById("player1Title").textContent = this.gameState.player1.name;
+                document.getElementById("player2Title").textContent = this.gameState.player2.name;
+
+                // Nastav jména i v div (pro zajištění)
+                document.getElementById("player1NameDisplay").textContent = this.gameState.player1.name;
+                document.getElementById("player2NameDisplay").textContent = this.gameState.player2.name;
+
+                // VYČISTI MATCHED CARDS ZE STARÉ HRY!
+                document.getElementById("matchedCards1").innerHTML = "";
+                document.getElementById("matchedCards2").innerHTML = "";
+
+                this.updateScores();
+                this.updatePlayerHighlight();
+
+                document.getElementById("variantDisplay").textContent = this.gameState.variant;
+
+                const grid = document.getElementById("cardsGrid");
+                grid.innerHTML = "";
+                grid.style.gridTemplateColumns = `repeat(${this.getGridCols()}, 1fr)`;
+
+                this.gameState.cards.forEach((card, idx) => {
+                    const cardEl = document.createElement("div");
+                    cardEl.className = "card";
+                    if (card.flipped) cardEl.classList.add("flipped");
+                    if (card.removed) cardEl.classList.add("removed");
+
+                    // Náhodné rozházení - offset v pixelech
+                    const offsetX = (Math.random() - 0.5) * 15;  // -7.5 až +7.5px
+                    const offsetY = (Math.random() - 0.5) * 15;  // -7.5 až +7.5px
+                    cardEl.style.setProperty('--tx', `${offsetX}px`);
+                    cardEl.style.setProperty('--ty', `${offsetY}px`);
+
+                    const front = document.createElement("div");
+                    front.className = "card-front card-inner";
+                    front.textContent = card.frontValue;  // ← frontValue z CSV
+
+                    const back = document.createElement("div");
+                    back.className = `card-back card-inner ${this.getColorClass(card.color)}`;
+                    back.textContent = card.value;  // ← value (číslo pro párování)
+
+                    cardEl.appendChild(front);
+                    cardEl.appendChild(back);
+
+                    cardEl.onclick = () => this.cardClick(idx);
+                    grid.appendChild(cardEl);
+                });
+
+                this.updateCardsLeft();
+            },
+
+            getGridCols() {
+                // Menší kartičky = více sloupců
+                const cols = {
+                    "Atto": 8,
+                    "Femto": 8,
+                    "Pico": 10,
+                    "Nano": 12,
+                    "Mikro": 14,
+                    "Mili": 16,
+                    "Standart": 16
+                };
+                return cols[this.gameState.variant] || 10;
+            },
+
+            getColorClass(color) {
+                const colorMap = {
+                    "black": "black",
+                    "yellow": "yellow",
+                    "orange": "orange",
+                    "grey": "grey",
+                    "orange with circle": "orange-with-circle",
+                    "orange wirh square": "orange-with-square",
+                    "squares": "squares",
+                };
+                return colorMap[color] || "yellow";
+            },
+
+            // ==================== GAME LOGIC ====================
+            cardClick(position) {
+                if (!this.gameState.gameInProgress || !this.gameState.canFlip) return;
+
+                const card = this.gameState.cards[position];
+
+                if (card.flipped || card.removed || this.gameState.flippedCards.length >= 2) return;
+
+                card.flipped = true;
+                this.gameState.flippedCards.push({ position, card });
+                this.updateCardElement(position);
+
+                if (this.gameState.flippedCards.length === 2) {
+                    this.checkMatch();
+                }
+            },
+
+            checkMatch() {
+                this.gameState.canFlip = false;
+
+                const [first, second] = this.gameState.flippedCards;
+
+                // Dříve: google.script.run...isMatchingPair(...). Nyní lokálně.
+                const isMatch = isMatchingPair(first.card, second.card);
+
+                setTimeout(() => {
+                    if (isMatch) {
+                        // PÁRU NALEZENA!
+                        const card1 = first.card;
+                        const card2 = second.card;
+
+                        card1.removed = true;
+                        card2.removed = true;
+
+                        const currentPlayer = this.gameState.currentPlayer === 1 ?
+                            this.gameState.player1 : this.gameState.player2;
+
+                        currentPlayer.matchedCards.push(card1);
+                        currentPlayer.matchedCards.push(card2);
+
+                        // ZOBRAZ SBÍRANÉ KARTIČKY - POUZE JEDNU Z PÁRU!
+                        this.displayMatchedCard(card1, this.gameState.currentPlayer);
+
+                        // POČÍTEJ BODY PRŮBĚŽNĚ - PŘEPOČÍTEJ VŠECHNA SKÓRE!
+                        this.recalculateAllScores();
+                        this.updateScores();
+
+                        this.updateCardElement(first.position);
+                        this.updateCardElement(second.position);
+                        this.updateCardsLeft();
+
+                        this.gameState.flippedCards = [];
+
+                        // Kontrola konce
+                        const removedCount = this.gameState.cards.filter(c => c.removed).length;
+                        if (removedCount === this.gameState.cards.length) {
+                            this.endGame();
+                        } else {
+                            // PŘEPNI HRÁČE I KDYŽ JE PÁRU!
+                            this.gameState.currentPlayer = this.gameState.currentPlayer === 1 ? 2 : 1;
+                            this.updatePlayerHighlight();
+                            this.gameState.canFlip = true;
+                        }
+                    } else {
+                        // NENÍ PÁRU - FLIP ZPĚT
+                        first.card.flipped = false;
+                        second.card.flipped = false;
+
+                        this.updateCardElement(first.position);
+                        this.updateCardElement(second.position);
+
+                        this.gameState.flippedCards = [];
+
+                        // PŘEPNI HRÁČE
+                        this.gameState.currentPlayer = this.gameState.currentPlayer === 1 ? 2 : 1;
+                        this.updatePlayerHighlight();
+                        this.gameState.canFlip = true;
+                    }
+                }, 100);
+            },
+
+            updateCardElement(position) {
+                const cardEl = document.querySelector(`.cards-grid .card:nth-child(${position + 1})`);
+                if (!cardEl) return;
+
+                const card = this.gameState.cards[position];
+
+                if (card.flipped) {
+                    cardEl.classList.add("flipped");
+                } else {
+                    cardEl.classList.remove("flipped");
+                }
+
+                if (card.removed) {
+                    cardEl.classList.add("removed");
+                }
+            },
+
+            updateScores() {
+                document.getElementById("score1").textContent = this.gameState.player1.score;
+                document.getElementById("score2").textContent = this.gameState.player2.score;
+            },
+
+            updatePlayerHighlight() {
+                document.getElementById("player1Score").classList.toggle("active", this.gameState.currentPlayer === 1);
+                document.getElementById("player2Score").classList.toggle("active", this.gameState.currentPlayer === 2);
+            },
+
+            updateCardsLeft() {
+                const remaining = this.gameState.cards.filter(c => !c.removed).length;
+                document.getElementById("cardsLeft").textContent = `Zbývá: ${remaining} karet`;
+            },
+
+            displayMatchedCard(card, playerNumber) {
+                const container = document.getElementById(`matchedCards${playerNumber}`);
+                if (!container) return;
+
+                // Vyčisti container
+                container.innerHTML = "";
+
+                // Zjisti, kterého hráče
+                const playerCards = playerNumber === 1 ?
+                    this.gameState.player1.matchedCards :
+                    this.gameState.player2.matchedCards;
+
+                // Seřaď kartičky vzestupně podle value
+                const sortedCards = [...playerCards].sort((a, b) => a.value - b.value);
+
+                // Vezmi jen JEDNU kartičku z KAŽDÉHO páru (unikátní value)
+                const uniqueCards = [];
+                const seenValues = new Set();
+                sortedCards.forEach((cardData) => {
+                    if (!seenValues.has(cardData.value)) {
+                        uniqueCards.push(cardData);
+                        seenValues.add(cardData.value);
+                    }
+                });
+
+                // Vykresli seřazené kartičky (jen jednu z každého páru)
+                uniqueCards.forEach((cardData) => {
+                    const cardEl = document.createElement("div");
+                    cardEl.className = `matched-card ${this.getColorClass(cardData.color)}`;
+                    cardEl.textContent = cardData.value;
+                    container.appendChild(cardEl);
+                });
+            },
+
+            // ==================== PRŮBĚŽNÉ POČÍTÁNÍ BODŮ ====================
+            recalculateAllScores() {
+                const score1 = this.calculateFinalScore(this.gameState.player1.matchedCards);
+                const score2 = this.calculateFinalScore(this.gameState.player2.matchedCards);
+
+                this.gameState.player1.score = score1.totalScore;
+                this.gameState.player2.score = score2.totalScore;
+            },
+
+            calculateFinalScore(matchedCards) {
+                // Mapování KATEGORIE (group) na basePoints
+                const basePointsMap = {
+                    "Fibonacci": 2,
+                    "prime numbers": 1,
+                    "powers": 3,
+                    "multiples": 2,
+                    "null": 0
+                };
+
+                // 1. Seskupi páry podle VALUE
+                const groupedByValue = {};
+
+                for (let i = 0; i < matchedCards.length; i += 2) {
+                    if (i + 1 < matchedCards.length) {
+                        const card1 = matchedCards[i];
+                        const cardValue = card1.value;
+
+                        if (!groupedByValue[cardValue]) {
+                            groupedByValue[cardValue] = [];
+                        }
+                        groupedByValue[cardValue].push(card1);
+                        groupedByValue[cardValue].push(matchedCards[i + 1]);
+                    }
+                }
+
+                // 2. Procházej každou skupinu (skupinu se stejnou VALUE)
+                let totalScore = 0;
+                const scoreDetails = [];
+
+                Object.entries(groupedByValue).forEach(([cardValue, cardsInGroup]) => {
+                    const n = cardsInGroup.length / 2;
+
+                    let sumBasePoints = 0;
+                    for (let i = 0; i < cardsInGroup.length; i += 2) {
+                        const card = cardsInGroup[i];
+                        const basePoints = basePointsMap[card.group] || 0;
+                        sumBasePoints += basePoints;
+                    }
+
+                    const groupScore = sumBasePoints * n;
+                    totalScore += groupScore;
+
+                    scoreDetails.push({
+                        value: cardValue,
+                        cardsCount: cardsInGroup.length,
+                        sumBasePoints: sumBasePoints,
+                        countPairs: n,
+                        groupScore: groupScore
+                    });
+                });
+
+                return {
+                    totalScore: totalScore,
+                    details: scoreDetails
+                };
+            },
+
+            endGame() {
+                this.gameState.gameInProgress = false;
+
+                // VYPOČÍTEJ FINÁLNÍ SKÓRE PRO OBA HRÁČE
+                const score1 = this.calculateFinalScore(this.gameState.player1.matchedCards);
+                const score2 = this.calculateFinalScore(this.gameState.player2.matchedCards);
+
+                this.gameState.player1.score = score1.totalScore;
+                this.gameState.player2.score = score2.totalScore;
+
+                const duration = Math.floor((Date.now() - this.gameState.startTime) / 1000);
+                const minutes = Math.floor(duration / 60);
+                const seconds = duration % 60;
+
+                let resultMsg = "🎉 Remíza!";
+                if (score1.totalScore > score2.totalScore) {
+                    resultMsg = `🏆 Vítěz!`;
+                } else if (score2.totalScore > score1.totalScore) {
+                    resultMsg = `🏆 Vítěz!`;
+                }
+
+                document.getElementById("resultMessage").textContent = resultMsg;
+                document.getElementById("resultPlayer1").textContent = this.gameState.player1.name;
+                document.getElementById("resultPlayer2").textContent = this.gameState.player2.name;
+                document.getElementById("resultScore1").textContent = score1.totalScore;
+                document.getElementById("resultScore2").textContent = score2.totalScore;
+                document.getElementById("gameDuration").textContent =
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                // Dříve: google.script.run...saveGameResult(...). Nyní fetch na endpoint.
+                saveGameResult({
+                    player1: this.gameState.player1.name,
+                    player2: this.gameState.player2.name,
+                    variant: this.gameState.variant,
+                    score1: score1.totalScore,
+                    score2: score2.totalScore,
+                    duration: `${minutes}:${seconds}`
+                }).then((result) => {
+                    console.log("Hra uložena:", result);
+                });
+
+                this.showScreen("resultsScreen");
+            },
+
+            quitGame() {
+                if (confirm("Opravdu chceš skončit? Výsledky se neuloží.")) {
+                    this.returnToWelcome();
+                }
+            },
+
+            playAgain() {
+                this.startGame();
+            },
+
+            returnToWelcome() {
+                this.gameState.variant = null;
+                document.getElementById("continueToSetup").disabled = true;
+                document.querySelectorAll(".variant-btn").forEach(b => b.classList.remove("active"));
+                document.getElementById("player1NameInput").value = "";
+                document.getElementById("player2NameInput").value = "";
+                this.showScreen("welcomeScreen");
+            },
+
+            showScreen(screenId) {
+                document.querySelectorAll(".screen").forEach(screen => {
+                    screen.classList.remove("active");
+                });
+                document.getElementById(screenId).classList.add("active");
+            },
+
+            startTimer() {
+                setInterval(() => {
+                    if (!this.gameState.gameInProgress || !this.gameState.startTime) return;
+
+                    const elapsed = Math.floor((Date.now() - this.gameState.startTime) / 1000);
+                    const minutes = Math.floor(elapsed / 60);
+                    const seconds = elapsed % 60;
+
+                    const timerEl = document.getElementById("timer");
+                    if (timerEl) {
+                        timerEl.textContent = `⏱️ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    }
+                }, 1000);
+            }
+        };
+
+        window.addEventListener("load", () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
